@@ -1,4 +1,5 @@
 
+import os
 import joblib
 import pandas as pd
 
@@ -12,12 +13,14 @@ top_countries = [
     'UK', 'Germany', 'Mexico', 'Turkey', 'France'
 ]
 
-# Load ML model
-model = joblib.load(r'D:\ML Project\mental_health_model.pkl')
+# Load ML model using relative project path
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(BASE_DIR, "mental_health_model.pkl")
+
+model = joblib.load(MODEL_PATH)
 
 app = FastAPI()
 
-# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -28,11 +31,9 @@ app.add_middleware(
 
 
 class StudentData(BaseModel):
-
     age: int = Field(..., gt=10, le=100)
 
     gender: Literal['Male', 'Female', 'Other']
-
     country: str
 
     academic_level: Literal[
@@ -50,13 +51,9 @@ class StudentData(BaseModel):
     ]
 
     avg_daily_usage_hours: float = Field(..., gt=0, le=24)
-
     daily_unlocks: int = Field(..., gt=0)
-
     study_hours: float = Field(..., gt=0, le=24)
-
     physical_activity_hours: float = Field(..., gt=0, le=24)
-
     sleep_hours_per_night: float = Field(..., gt=0, le=24)
 
     stress_level: Literal[
@@ -98,10 +95,8 @@ def predict(data: StudentData):
         'Grouped_Country': country_group
     }])
 
-    # ML prediction
     prediction = model.predict(input_row)[0]
 
-    # Corrected response
     return PredictionResponse(
         predicted_mental_health_score=round(float(prediction), 2)
     )
