@@ -1,19 +1,18 @@
-
 import os
 import joblib
 import pandas as pd
 
-from fastapi import FastAPI
-from pydantic import BaseModel, Field
 from typing import Literal
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 
 top_countries = [
     'Other', 'India', 'USA', 'Canada', 'Australia',
     'UK', 'Germany', 'Mexico', 'Turkey', 'France'
 ]
 
-# Load ML model using relative project path
+# Load the model from the same folder as this file
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, "mental_health_model.pkl")
 
@@ -52,8 +51,8 @@ class StudentData(BaseModel):
 
     avg_daily_usage_hours: float = Field(..., gt=0, le=24)
     daily_unlocks: int = Field(..., gt=0)
-    study_hours: float = Field(..., gt=0, le=24)
-    physical_activity_hours: float = Field(..., gt=0, le=24)
+    study_hours: float = Field(..., ge=0, le=24)
+    physical_activity_hours: float = Field(..., ge=0, le=24)
     sleep_hours_per_night: float = Field(..., gt=0, le=24)
 
     stress_level: Literal[
